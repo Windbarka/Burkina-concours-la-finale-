@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BurkinaConcoursIA — Préparation Concours Burkina Faso</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --noir: #0a0c0f;
+    --gris-fonce: #111318;
+    --gris-moyen: #1a1e26;
+    --gris-clair: #252b36;
+    --vert: #00e676;
+    --vert-sombre: #00b359;
+    --rouge: #ff1744;
+    --or: #ffd600;
+    --orange: #ff6d00;
+    --bleu: #2979ff;
+    --blanc: #e8eaf0;
+    --blanc-dim: #8892a4;
+    --om-orange: #ff6600;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: var(--noir);
+    color: var(--blanc);
+    font-family: 'Rajdhani', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  body::before {
+    content:'';
+    position:fixed; inset:0;
+    background-image:
+      linear-gradient(rgba(0,230,118,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,230,118,0.025) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events:none; z-index:0;
+  }
+  .wrapper { position:relative; z-index:1; max-width:860px; margin:0 auto; padding:0 16px 80px; }
+
+  /* HEADER */
+  header { padding:24px 0 18px; border-bottom:1px solid rgba(0,230,118,0.15); margin-bottom:28px; }
+  .logo-badge {
+    display:inline-flex; align-items:center; gap:8px;
+    background:rgba(0,230,118,0.07); border:1px solid rgba(0,230,118,0.25);
+    padding:5px 12px; border-radius:2px; margin-bottom:10px;
+  }
+  .logo-dot { width:7px; height:7px; background:var(--vert); border-radius:50%; animation:pulse 1.5s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.4;transform:scale(.8)} }
+  .logo-text { font-family:'Share Tech Mono',monospace; font-size:10px; color:var(--vert); letter-spacing:2px; }
+  h1 { font-family:'Bebas Neue',sans-serif; font-size:clamp(30px,7vw,50px); line-height:1; letter-spacing:2px; }
+  h1 span { color:var(--vert); }
+  .subtitle { font-size:13px; color:var(--blanc-dim); letter-spacing:1px; margin-top:5px; font-weight:500; }
+
+  /* SCREENS */
+  .screen { display:none; }
+  .screen.active { display:block; animation:fadeIn .3s ease; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+  /* SECTION TITLES */
+  .section-title { font-family:'Bebas Neue',sans-serif; font-size:20px; letter-spacing:2px; color:var(--vert); margin-bottom:4px; }
+  .section-sub { font-size:13px; color:var(--blanc-dim); margin-bottom:18px; }
+
+  /* CONCOURS SELECTOR */
+  .concours-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:24px; }
+  .concours-card {
+    background:var(--gris-fonce); border:1px solid rgba(255,255,255,0.06);
+    border-radius:4px; padding:18px 16px; cursor:pointer;
+    transition:all .2s; position:relative; overflow:hidden;
+  }
+  .concours-card::before {
+    content:''; position:absolute; top:0; left:0;
+    width:3px; height:100%; background:var(--vert);
+    transform:scaleY(0); transition:transform .2s;
+  }
+  .concours-card:hover { border-color:rgba(0,230,118,.3); background:var(--gris-moyen); transform:translateX(3px); }
+  .concours-card:hover::before, .concours-card.selected::before { transform:scaleY(1); }
+  .concours-card.selected { border-color:rgba(0,230,118,.4); background:rgba(0,230,118,.05); }
+  .concours-card .c-icon { font-size:24px; margin-bottom:8px; display:block; }
+  .concours-card h3 { font-family:'Bebas Neue',sans-serif; font-size:16px; letter-spacing:1px; color:var(--blanc); margin-bottom:3px; }
+  .concours-card p { font-size:11px; color:var(--blanc-dim); line-height:1.4; }
+
+  /* SERVICE CARDS */
+  .services-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .service-card {
+    background:var(--gris-fonce); border:1px solid rgba(255,255,255,0.06);
+    border-radius:4px; padding:20px 16px; cursor:pointer; transition:all .2s;
+  }
+  .service-card:hover { border-color:rgba(0,230,118,.3); background:var(--gris-moyen); }
+  .service-card .s-icon { font-size:26px; margin-bottom:8px; display:block; }
+  .service-card h3 { font-family:'Bebas Neue',sans-serif; font-size:16px; letter-spacing:1px; color:var(--blanc); margin-bottom:4px; }
+  .service-card p { font-size:11px; color:var(--blanc-dim); line-height:1.4; margin-bottom:10px; }
+  .prix-badge {
+    font-family:'Share Tech Mono',monospace; font-size:12px;
+    color:var(--or); background:rgba(255,214,0,.08);
+    border:1px solid rgba(255,214,0,.2);
+    display:inline-block; padding:3px 8px; border-radius:2px;
+  }
+
+  /* PAIEMENT ORANGE MONEY */
+  .paiement-container { max-width:480px; margin:0 auto; }
+  .om-card {
+    background:linear-gradient(135deg, #1a1200 0%, #1a0e00 100%);
+    border:1px solid rgba(255,102,0,.35);
+    border-radius:6px; padding:28px 24px; text-align:center; margin-bottom:16px;
+  }
+  .om-header { display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom:20px; }
+  .om-logo-text { font-family:'Bebas Neue',sans-serif; font-size:26px; color:var(--om-orange); letter-spacing:3px; }
+  .om-emoji { font-size:28px; }
+  .om-divider { height:1px; background:rgba(255,102,0,.2); margin:16px 0; }
+  .om-montant { font-family:'Share Tech Mono',monospace; font-size:28px; color:var(--blanc); margin-bottom:4px; }
+  .om-service { font-size:13px; color:var(--blanc-dim); margin-bottom:20px; }
+  .om-instructions {
+    background:rgba(255,102,0,.08); border:1px solid rgba(255,102,0,.2);
+    border-radius:4px; padding:14px 16px; text-align:left; margin-bottom:20px;
+  }
+  .om-step { display:flex; align-items:flex-start; gap:10px; margin-bottom:10px; font-size:13px; color:var(--blanc-dim); line-height:1.4; }
+  .om-step:last-child { margin-bottom:0; }
+  .om-step-num {
+    background:var(--om-orange); color:var(--noir); font-family:'Share Tech Mono',monospace;
+    font-size:11px; font-weight:700; width:20px; height:20px;
+    border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .om-numero {
+    background:rgba(255,102,0,.15); border:1px solid rgba(255,102,0,.4);
+    border-radius:3px; padding:10px 16px; margin:12px 0;
+    font-family:'Share Tech Mono',monospace; font-size:20px; color:var(--om-orange);
+    text-align:center; letter-spacing:3px;
+  }
+  .om-confirm-btn {
+    width:100%; background:var(--om-orange); color:#fff;
+    border:none; border-radius:4px; padding:14px;
+    font-family:'Bebas Neue',sans-serif; font-size:18px; letter-spacing:2px;
+    cursor:pointer; transition:all .2s;
+  }
+  .om-confirm-btn:hover { background:#e55a00; transform:translateY(-1px); }
+  .om-note { font-size:11px; color:var(--blanc-dim); margin-top:10px; font-family:'Share Tech Mono',monospace; }
+
+  /* MATIERE */
+  .matiere-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin-bottom:18px; }
+  .matiere-btn {
+    background:var(--gris-fonce); border:1px solid rgba(255,255,255,.07);
+    border-radius:3px; padding:12px 14px; cursor:pointer; text-align:left;
+    color:var(--blanc); font-family:'Rajdhani',sans-serif;
+    font-size:14px; font-weight:600; letter-spacing:.5px; transition:all .2s;
+  }
+  .matiere-btn:hover, .matiere-btn.selected {
+    background:rgba(0,230,118,.1); border-color:var(--vert); color:var(--vert);
+  }
+
+  .nb-row { display:flex; align-items:center; gap:10px; margin-bottom:20px; flex-wrap:wrap; }
+  .nb-label { font-size:13px; color:var(--blanc-dim); font-weight:600; letter-spacing:1px; }
+  .nb-btn {
+    background:var(--gris-fonce); border:1px solid rgba(255,255,255,.07);
+    border-radius:3px; padding:7px 16px; cursor:pointer;
+    color:var(--blanc); font-family:'Share Tech Mono',monospace; font-size:13px; transition:all .2s;
+  }
+  .nb-btn:hover, .nb-btn.selected { background:rgba(0,230,118,.1); border-color:var(--vert); color:var(--vert); }
+
+  /* BOUTONS */
+  .btn-primary {
+    background:var(--vert); color:var(--noir); border:none; border-radius:3px;
+    padding:13px 28px; font-family:'Bebas Neue',sans-serif; font-size:17px;
+    letter-spacing:2px; cursor:pointer; transition:all .2s; display:inline-flex; align-items:center; gap:8px;
+  }
+  .btn-primary:hover { background:var(--vert-sombre); transform:translateY(-1px); }
+  .btn-primary:disabled { background:var(--gris-clair); color:var(--blanc-dim); cursor:not-allowed; transform:none; }
+  .btn-secondary {
+    background:transparent; color:var(--blanc-dim);
+    border:1px solid rgba(255,255,255,.1); border-radius:3px;
+    padding:10px 18px; font-family:'Rajdhani',sans-serif;
+    font-size:14px; font-weight:600; letter-spacing:1px; cursor:pointer; transition:all .2s;
+  }
+  .btn-secondary:hover { border-color:rgba(255,255,255,.3); color:var(--blanc); }
+
+  .back-btn {
+    display:inline-flex; align-items:center; gap:6px;
+    color:var(--blanc-dim); font-size:13px; font-weight:600; letter-spacing:1px;
+    cursor:pointer; border:none; background:none; padding:0; margin-bottom:22px; transition:color .2s;
+  }
+  .back-btn:hover { color:var(--vert); }
+
+  /* LOADING */
+  .loading-box {
+    background:var(--gris-fonce); border:1px solid rgba(0,230,118,.2);
+    border-radius:4px; padding:40px; text-align:center;
+  }
+  .loading-spinner {
+    width:44px; height:44px; border:3px solid rgba(0,230,118,.1);
+    border-top-color:var(--vert); border-radius:50%;
+    animation:spin .8s linear infinite; margin:0 auto 18px;
+  }
+  @keyframes spin { to{transform:rotate(360deg)} }
+  .loading-text { font-family:'Share Tech Mono',monospace; font-size:12px; color:var(--vert); letter-spacing:2px; }
+  .loading-sub { font-size:12px; color:var(--blanc-dim); margin-top:5px; }
+
+  /* QUIZ */
+  .quiz-header {
+    display:flex; justify-content:space-between; align-items:center;
+    margin-bottom:18px; padding-bottom:14px;
+    border-bottom:1px solid rgba(255,255,255,.06); flex-wrap:wrap; gap:8px;
+  }
+  .quiz-info { font-family:'Share Tech Mono',monospace; font-size:12px; color:var(--blanc-dim); letter-spacing:1px; }
+  .quiz-concours { color:var(--vert); font-size:11px; display:block; margin-top:2px; }
+  .quiz-score-badge {
+    background:rgba(0,230,118,.1); border:1px solid rgba(0,230,118,.3);
+    padding:4px 12px; border-radius:2px;
+    font-family:'Share Tech Mono',monospace; font-size:13px; color:var(--vert);
+  }
+  .progress-bar-wrap { background:var(--gris-clair); border-radius:2px; height:3px; margin-bottom:24px; overflow:hidden; }
+  .progress-bar-fill { height:100%; background:var(--vert); transition:width .4s ease; border-radius:2px; }
+
+  .question-card {
+    background:var(--gris-fonce); border:1px solid rgba(255,255,255,.06);
+    border-radius:4px; padding:22px; margin-bottom:14px;
+  }
+  .question-num { font-family:'Share Tech Mono',monospace; font-size:10px; color:var(--vert); letter-spacing:2px; margin-bottom:9px; }
+  .question-text { font-size:16px; font-weight:600; line-height:1.5; color:var(--blanc); margin-bottom:18px; }
+  .options-list { display:flex; flex-direction:column; gap:7px; }
+  .option-btn {
+    background:var(--gris-moyen); border:1px solid rgba(255,255,255,.07);
+    border-radius:3px; padding:12px 14px; text-align:left; cursor:pointer;
+    color:var(--blanc); font-family:'Rajdhani',sans-serif; font-size:14px; font-weight:500;
+    transition:all .15s; display:flex; align-items:center; gap:10px;
+  }
+  .option-btn:hover:not(:disabled) { background:rgba(0,230,118,.07); border-color:rgba(0,230,118,.3); }
+  .option-btn:disabled { cursor:default; }
+  .option-btn.correct { background:rgba(0,230,118,.12); border-color:var(--vert); color:var(--vert); }
+  .option-btn.wrong { background:rgba(255,23,68,.1); border-color:var(--rouge); color:var(--rouge); }
+  .option-letter {
+    font-family:'Share Tech Mono',monospace; font-size:11px;
+    width:20px; height:20px; border:1px solid rgba(255,255,255,.15);
+    border-radius:2px; display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .option-btn.correct .option-letter { border-color:var(--vert); background:rgba(0,230,118,.15); }
+  .option-btn.wrong .option-letter { border-color:var(--rouge); background:rgba(255,23,68,.15); }
+
+  .explication-box {
+    background:var(--gris-moyen); border-left:3px solid var(--vert);
+    border-radius:0 3px 3px 0; padding:14px; margin-top:12px; display:none;
+  }
+  .explication-box.show { display:block; animation:fadeIn .3s ease; }
+  .explication-label { font-family:'Share Tech Mono',monospace; font-size:9px; color:var(--vert); letter-spacing:2px; margin-bottom:5px; }
+  .explication-text { font-size:13px; color:var(--blanc-dim); line-height:1.6; }
+
+  .quiz-nav { display:flex; justify-content:space-between; align-items:center; margin-top:16px; flex-wrap:wrap; gap:8px; }
+
+  /* RÉSULTATS */
+  .result-header { text-align:center; padding:28px 0 20px; }
+  .result-score-big { font-family:'Bebas Neue',sans-serif; font-size:76px; line-height:1; color:var(--vert); letter-spacing:2px; }
+  .result-score-big.fail { color:var(--rouge); }
+  .result-score-big.moyen { color:var(--or); }
+  .result-label { font-family:'Share Tech Mono',monospace; font-size:11px; color:var(--blanc-dim); letter-spacing:2px; margin-top:4px; }
+  .result-msg { font-size:15px; font-weight:600; margin-top:14px; color:var(--blanc); }
+  .result-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:20px 0; }
+  .stat-box { background:var(--gris-fonce); border:1px solid rgba(255,255,255,.06); border-radius:4px; padding:14px; text-align:center; }
+  .stat-num { font-family:'Bebas Neue',sans-serif; font-size:30px; color:var(--vert); }
+  .stat-num.red { color:var(--rouge); }
+  .stat-label { font-size:10px; color:var(--blanc-dim); font-weight:600; letter-spacing:1px; margin-top:2px; }
+  .result-actions { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:6px; }
+
+  /* FICHE */
+  .fiche-content {
+    background:var(--gris-fonce); border:1px solid rgba(255,255,255,.06);
+    border-radius:4px; padding:22px; font-size:13px; line-height:1.7;
+    color:var(--blanc-dim); min-height:180px;
+  }
+  .fiche-content strong { color:var(--vert); font-weight:700; }
+
+  /* CORRECTION LIBRE */
+  .correction-zone {
+    background:var(--gris-fonce); border:1px solid rgba(255,255,255,.07);
+    border-radius:4px; padding:6px;
+  }
+  .correction-textarea {
+    width:100%; background:transparent; border:none; outline:none;
+    color:var(--blanc); font-family:'Rajdhani',sans-serif; font-size:15px;
+    font-weight:500; padding:12px; resize:vertical; min-height:120px;
+  }
+  .correction-textarea::placeholder { color:var(--blanc-dim); }
+
+  .correction-result {
+    background:var(--gris-moyen); border-left:3px solid var(--vert);
+    border-radius:0 3px 3px 0; padding:16px; margin-top:14px; display:none;
+    font-size:14px; color:var(--blanc-dim); line-height:1.7;
+  }
+  .correction-result.show { display:block; animation:fadeIn .3s ease; }
+  .correction-result strong { color:var(--vert); }
+
+  @media(max-width:480px) {
+    .concours-grid, .services-grid, .matiere-grid { grid-template-columns:1fr; }
+    .result-stats { grid-template-columns:repeat(3,1fr); }
+    .result-score-big { font-size:56px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+<header>
+  <div class="logo-badge">
+    <div class="logo-dot"></div>
+    <span class="logo-text">BURKINA CONCOURS IA — SYSTÈME ACTIF</span>
+  </div>
+  <h1>PRÉPARE TON <span>CONCOURS</span><br>AVEC L'IA</h1>
+  <p class="subtitle">BURKINA FASO · QUESTIONS GÉNÉRÉES EN TEMPS RÉEL PAR INTELLIGENCE ARTIFICIELLE</p>
+</header>
+
+<!-- ===== ÉCRAN 1 : CHOIX CONCOURS ===== -->
+<div class="screen active" id="screen-concours">
+  <div class="section-title">CHOISIS TON CONCOURS</div>
+  <div class="section-sub">Sélectionne le concours pour lequel tu veux te préparer</div>
+
+  <div class="concours-grid">
+    <div class="concours-card" onclick="choisirConcours(this,'Police & Gendarmerie','👮')">
+      <span class="c-icon">👮</span>
+      <h3>Police & Gendarmerie</h3>
+      <p>Agent de police, Gendarme, Commissaire, Officier</p>
+    </div>
+    <div class="concours-card" onclick="choisirConcours(this,'ENAM — Administration','🏛️')">
+      <span class="c-icon">🏛️</span>
+      <h3>ENAM — Administration</h3>
+      <p>Administrateur civil, Attaché d'administration, Secrétaire</p>
+    </div>
+    <div class="concours-card" onclick="choisirConcours(this,'Santé — Infirmiers & Sages-femmes','🏥')">
+      <span class="c-icon">🏥</span>
+      <h3>Santé — Infirmiers & SF</h3>
+      <p>Infirmier d'État, Sage-femme, Technicien de santé</p>
+    </div>
+    <div class="concours-card" onclick="choisirConcours(this,'Enseignants — IUFIC/ENS','📖')">
+      <span class="c-icon">📖</span>
+      <h3>Enseignants — IUFIC/ENS</h3>
+      <p>Instituteur, Professeur certifié, Conseiller pédagogique</p>
+    </div>
+    <div class="concours-card" onclick="choisirConcours(this,'Douanes & Impôts','💼')">
+      <span class="c-icon">💼</span>
+      <h3>Douanes & Impôts</h3>
+      <p>Inspecteur des impôts, Agent des douanes, Contrôleur</p>
+    </div>
+    <div class="concours-card" onclick="choisirConcours(this,'Armée Nationale — FAB','🎖️')">
+      <span class="c-icon">🎖️</span>
+      <h3>Armée Nationale — FAB</h3>
+      <p>Militaire du rang, Sous-officier, Officier</p>
+    </div>
+  </div>
+
+  <button class="btn-primary" id="btn-go-services" disabled onclick="goTo('screen-services')">
+    CONTINUER →
+  </button>
+</div>
+
+<!-- ===== ÉCRAN 2 : CHOIX SERVICE ===== -->
+<div class="screen" id="screen-services">
+  <button class="back-btn" onclick="goTo('screen-concours')">← RETOUR</button>
+  <div class="section-title" id="services-title">CHOISIR UN SERVICE</div>
+  <div class="section-sub" id="services-sub">Concours sélectionné : —</div>
+
+  <div class="services-grid">
+    <div class="service-card" onclick="choisirService('entrainement','Entraînement QCM','100 FCFA',100)">
+      <span class="s-icon">🎯</span>
+      <h3>Entraînement QCM</h3>
+      <p>Questions générées par IA, corrections et explications détaillées par matière</p>
+      <span class="prix-badge">100 FCFA / 10 questions</span>
+    </div>
+    <div class="service-card" onclick="choisirService('examen','Simulation Examen','200 FCFA',200)">
+      <span class="s-icon">⏱️</span>
+      <h3>Simulation Examen</h3>
+      <p>Examen complet comme le vrai concours, avec score et analyse finale</p>
+      <span class="prix-badge">200 FCFA / session</span>
+    </div>
+    <div class="service-card" onclick="choisirService('fiche','Fiche de Révision','150 FCFA',150)">
+      <span class="s-icon">📚</span>
+      <h3>Fiche de Révision IA</h3>
+      <p>Fiche synthétique complète par matière, adaptée au concours choisi</p>
+      <span class="prix-badge">150 FCFA / fiche</span>
+    </div>
+    <div class="service-card" onclick="choisirService('correction','Correction IA','50 FCFA',50)">
+      <span class="s-icon">✅</span>
+      <h3>Correction IA</h3>
+      <p>Colle n'importe quelle question, l'IA te corrige et t'explique en détail</p>
+      <span class="prix-badge">50 FCFA / question</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ÉCRAN 3 : PAIEMENT ORANGE MONEY ===== -->
+<div class="screen" id="screen-paiement">
+  <button class="back-btn" onclick="goTo('screen-services')">← RETOUR</button>
+  <div class="paiement-container">
+    <div class="section-title">PAIEMENT ORANGE MONEY</div>
+    <div class="section-sub">Effectue ton paiement pour accéder au service</div>
+
+    <div class="om-card">
+      <div class="om-header">
+        <span class="om-emoji">🟠</span>
+        <div class="om-logo-text">ORANGE MONEY</div>
+      </div>
+
+      <div class="om-montant" id="pm-montant">100 FCFA</div>
+      <div class="om-service" id="pm-service">Entraînement QCM — 10 questions</div>
+
+      <div class="om-divider"></div>
+
+      <div class="om-instructions">
+        <div class="om-step">
+          <div class="om-step-num">1</div>
+          <div>Compose <strong style="color:var(--blanc)">#144#</strong> sur ton téléphone Orange ou ouvre l'application Orange Money</div>
+        </div>
+        <div class="om-step">
+          <div class="om-step-num">2</div>
+          <div>Choisis <strong style="color:var(--blanc)">Transfert d'argent</strong> puis envoie le montant au numéro :</div>
+        </div>
+        <div class="om-numero">05 48 67 41</div>
+        <div class="om-step">
+          <div class="om-step-num">3</div>
+          <div>Note le <strong style="color:var(--blanc)">code de transaction</strong> reçu par SMS, puis clique sur le bouton ci-dessous</div>
+        </div>
+      </div>
+
+      <button class="om-confirm-btn" onclick="confirmerPaiement()">
+        ✅ J'AI EFFECTUÉ LE PAIEMENT
+      </button>
+      <div class="om-note">Le paiement sera vérifié avant l'accès au service</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ÉCRAN 4 : CHOIX MATIÈRE ===== -->
+<div class="screen" id="screen-matiere">
+  <button class="back-btn" onclick="goTo('screen-services')">← RETOUR</button>
+  <div class="section-title">CHOISIR LA MATIÈRE</div>
+  <div class="section-sub" id="matiere-sub">Sélectionne la matière sur laquelle tu veux t'entraîner</div>
+
+  <div class="matiere-grid" id="matiere-grid"></div>
+
+  <div class="nb-row" id="nb-row" style="display:none;">
+    <span class="nb-label">NOMBRE DE QUESTIONS :</span>
+    <button class="nb-btn selected" onclick="selectNb(this,5)">5</button>
+    <button class="nb-btn" onclick="selectNb(this,10)">10</button>
+    <button class="nb-btn" onclick="selectNb(this,15)">15</button>
+  </div>
+
+  <button class="btn-primary" id="btn-start" disabled onclick="lancerQuiz()">COMMENCER →</button>
+</div>
+
+<!-- ===== ÉCRAN 5 : LOADING ===== -->
+<div class="screen" id="screen-loading">
+  <div class="loading-box">
+    <div class="loading-spinner"></div>
+    <div class="loading-text">IA EN COURS DE GÉNÉRATION</div>
+    <div class="loading-sub">Création des questions — <span id="loading-info"></span></div>
+  </div>
+</div>
+
+<!-- ===== ÉCRAN 6 : QUIZ ===== -->
+<div class="screen" id="screen-quiz">
+  <div class="quiz-header">
+    <div class="quiz-info">
+      QUESTION <span id="q-current">1</span> / <span id="q-total">10</span>
+      <span class="quiz-concours" id="q-concours-label"></span>
+    </div>
+    <div class="quiz-score-badge">SCORE : <span id="score-display">0</span></div>
+  </div>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+  </div>
+  <div class="question-card">
+    <div class="question-num" id="q-num">QUESTION 01</div>
+    <div class="question-text" id="q-text"></div>
+    <div class="options-list" id="options-list"></div>
+    <div class="explication-box" id="explication-box">
+      <div class="explication-label">EXPLICATION IA</div>
+      <div class="explication-text" id="explication-text"></div>
+    </div>
+  </div>
+  <div class="quiz-nav">
+    <div></div>
+    <button class="btn-primary" id="btn-next" onclick="nextQuestion()" style="display:none;">SUIVANT →</button>
+  </div>
+</div>
+
+<!-- ===== ÉCRAN 7 : RÉSULTATS ===== -->
+<div class="screen" id="screen-result">
+  <div class="result-header">
+    <div class="result-score-big" id="result-pct">0%</div>
+    <div class="result-label">SCORE FINAL</div>
+    <div class="result-msg" id="result-msg">—</div>
+  </div>
+  <div class="result-stats">
+    <div class="stat-box"><div class="stat-num" id="stat-bon">0</div><div class="stat-label">BONNES<br>RÉPONSES</div></div>
+    <div class="stat-box"><div class="stat-num red" id="stat-mauv">0</div><div class="stat-label">MAUVAISES<br>RÉPONSES</div></div>
+    <div class="stat-box"><div class="stat-num" id="stat-tot">0</div><div class="stat-label">TOTAL<br>QUESTIONS</div></div>
+  </div>
+  <div class="result-actions">
+    <button class="btn-primary" onclick="recommencer()">🔄 RECOMMENCER</button>
+    <button class="btn-secondary" onclick="goTo('screen-concours')">← ACCUEIL</button>
+  </div>
+</div>
+
+<!-- ===== ÉCRAN 8 : FICHE ===== -->
+<div class="screen" id="screen-fiche">
+  <button class="back-btn" onclick="goTo('screen-services')">← RETOUR</button>
+  <div class="section-title">FICHE DE RÉVISION IA</div>
+  <div class="section-sub" id="fiche-sub">Choisis une matière pour générer ta fiche</div>
+  <div class="matiere-grid" id="fiche-matiere-grid"></div>
+  <div id="fiche-loading" style="display:none;" class="loading-box">
+    <div class="loading-spinner"></div>
+    <div class="loading-text">GÉNÉRATION DE LA FICHE EN COURS</div>
+  </div>
+  <div class="fiche-content" id="fiche-content" style="display:none;"></div>
+</div>
+
+<!-- ===== ÉCRAN 9 : CORRECTION LIBRE ===== -->
+<div class="screen" id="screen-correction">
+  <button class="back-btn" onclick="goTo('screen-services')">← RETOUR</button>
+  <div class="section-title">CORRECTION IA</div>
+  <div class="section-sub">Colle ta question ci-dessous, l'IA te corrige et t'explique</div>
+  <div class="correction-zone">
+    <textarea class="correction-textarea" id="correction-input" placeholder="Ex: Quelle est la capitale du Burkina Faso ? A) Bobo-Dioulasso  B) Ouagadougou  C) Koudougou  D) Banfora&#10;&#10;Ma réponse : B"></textarea>
+  </div>
+  <div style="margin-top:12px; display:flex; gap:10px; align-items:center;">
+    <button class="btn-primary" onclick="corrigerQuestion()" id="btn-corriger">CORRIGER →</button>
+    <span id="correction-loading" style="display:none; font-family:'Share Tech Mono',monospace; font-size:11px; color:var(--vert);">ANALYSE EN COURS...</span>
+  </div>
+  <div class="correction-result" id="correction-result"></div>
+</div>
+
+</div><!-- /wrapper -->
+
+<script>
+// ========== DONNÉES ==========
+const MATIERES = {
+  'Police & Gendarmerie': ['Culture Générale 🌍','Droit & Législation ⚖️','Mathématiques 📐','Français & Expression ✍️','Histoire & Géo Burkina 🗺️','Instruction Civique 🏛️'],
+  'ENAM — Administration': ['Culture Générale 🌍','Droit Administratif ⚖️','Finances Publiques 💰','Économie Générale 📊','Français Administratif ✍️','Organisation Administrative 🏛️'],
+  'Santé — Infirmiers & Sages-femmes': ['Anatomie & Physiologie 🧬','Soins Infirmiers 💉','Pharmacologie 💊','Santé Publique 🏥','Éthique Médicale ⚕️','Biologie 🔬'],
+  'Enseignants — IUFIC/ENS': ['Pédagogie & Didactique 📚','Psychologie de l\'enfant 🧠','Français & Littérature ✍️','Mathématiques 📐','Sciences 🔭','Histoire-Géographie 🗺️'],
+  'Douanes & Impôts': ['Droit Fiscal & Douanier ⚖️','Économie Générale 📊','Mathématiques Financières 💰','Culture Générale 🌍','Français Administratif ✍️','Droit Commercial 📋'],
+  'Armée Nationale — FAB': ['Culture Générale 🌍','Droit & Civisme 🏛️','Mathématiques 📐','Français ✍️','Géographie Burkina 🗺️','Sciences Physiques ⚗️']
+};
+
+// ========== ÉTAT ==========
+let concoursActuel = '';
+let serviceActuel = '';
+let matiereActuelle = '';
+let nbQuestions = 5;
+let questions = [];
+let qIndex = 0;
+let score = 0;
+
+// ========== NAVIGATION ==========
+function goTo(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+// ========== CONCOURS ==========
+function choisirConcours(el, nom, icon) {
+  document.querySelectorAll('.concours-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  concoursActuel = nom;
+  document.getElementById('btn-go-services').disabled = false;
+}
+
+// ========== SERVICE ==========
+function choisirService(type, nom, prix, montant) {
+  serviceActuel = type;
+  document.getElementById('pm-montant').textContent = prix;
+  document.getElementById('pm-service').textContent = nom + ' — ' + concoursActuel;
+  document.getElementById('services-sub').textContent = 'Concours : ' + concoursActuel;
+  document.getElementById('services-title').textContent = 'CHOISIR UN SERVICE';
+  goTo('screen-paiement');
+}
+
+// ========== PAIEMENT ==========
+function confirmerPaiement() {
+  if (serviceActuel === 'fiche') {
+    chargerFiche();
+  } else if (serviceActuel === 'correction') {
+    goTo('screen-correction');
+  } else {
+    chargerMatiere();
+  }
+}
+
+// ========== MATIÈRE ==========
+function chargerMatiere() {
+  const matieres = MATIERES[concoursActuel] || [];
+  const grid = document.getElementById('matiere-grid');
+  grid.innerHTML = '';
+  matieres.forEach(m => {
+    const btn = document.createElement('button');
+    btn.className = 'matiere-btn';
+    btn.textContent = m;
+    btn.onclick = () => selectMatiere(btn, m.replace(/\s[\u{1F300}-\u{1FFFF}]/gu,'').trim());
+    grid.appendChild(btn);
+  });
+  document.getElementById('matiere-sub').textContent = concoursActuel + ' — Choisir la matière';
+  document.getElementById('nb-row').style.display = 'none';
+  document.getElementById('btn-start').disabled = true;
+  matiereActuelle = '';
+  nbQuestions = 5;
+  document.querySelectorAll('.nb-btn').forEach((b,i) => b.classList.toggle('selected', i===0));
+  goTo('screen-matiere');
+}
+
+function selectMatiere(btn, matiere) {
+  document.querySelectorAll('#matiere-grid .matiere-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  matiereActuelle = matiere;
+  document.getElementById('nb-row').style.display = 'flex';
+  document.getElementById('btn-start').disabled = false;
+}
+
+function selectNb(btn, nb) {
+  document.querySelectorAll('.nb-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  nbQuestions = nb;
+}
+
+// ========== QUIZ ==========
+async function lancerQuiz() {
+  if (!matiereActuelle) return;
+  goTo('screen-loading');
+  document.getElementById('loading-info').textContent = matiereActuelle + ' · ' + concoursActuel;
+
+  const prompt = `Tu es un expert en préparation aux concours de la fonction publique au Burkina Faso.
+Génère exactement ${nbQuestions} questions QCM pour le concours : "${concoursActuel}", matière : "${matiereActuelle}".
+Les questions doivent être du niveau réel du concours, précises, et adaptées au contexte burkinabè.
+
+Réponds UNIQUEMENT avec du JSON valide, sans texte avant ou après, sans balises markdown.
+Format strict :
+{"questions":[{"question":"...?","options":["A...","B...","C...","D..."],"reponse":0,"explication":"..."}]}
+"reponse" = index 0-3 de la bonne réponse.`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        messages:[{role:'user', content:prompt}]
+      })
+    });
+    const data = await res.json();
+    const text = data.content.map(i => i.text||'').join('');
+    const clean = text.replace(/```json|```/g,'').trim();
+    const parsed = JSON.parse(clean);
+    questions = parsed.questions;
+    qIndex = 0; score = 0;
+    document.getElementById('q-total').textContent = questions.length;
+    document.getElementById('q-concours-label').textContent = concoursActuel.toUpperCase() + ' · ' + matiereActuelle.toUpperCase();
+    afficherQuestion();
+    goTo('screen-quiz');
+  } catch(err) {
+    console.error(err);
+    goTo('screen-matiere');
+    alert('Erreur de génération. Vérifie ta connexion et réessaie.');
+  }
+}
+
+function afficherQuestion() {
+  const q = questions[qIndex];
+  const L = ['A','B','C','D'];
+  document.getElementById('q-current').textContent = qIndex+1;
+  document.getElementById('q-num').textContent = 'QUESTION ' + String(qIndex+1).padStart(2,'0');
+  document.getElementById('q-text').textContent = q.question;
+  document.getElementById('score-display').textContent = score;
+  document.getElementById('progress-fill').style.width = ((qIndex/questions.length)*100)+'%';
+  document.getElementById('explication-box').classList.remove('show');
+  document.getElementById('btn-next').style.display = 'none';
+  const list = document.getElementById('options-list');
+  list.innerHTML = '';
+  q.options.forEach((opt,i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="option-letter">${L[i]}</span> ${opt}`;
+    btn.onclick = () => repondre(i);
+    list.appendChild(btn);
+  });
+}
+
+function repondre(index) {
+  const q = questions[qIndex];
+  const btns = document.querySelectorAll('.option-btn');
+  btns.forEach((btn,i) => {
+    btn.disabled = true;
+    if (i === q.reponse) btn.classList.add('correct');
+    else if (i === index && i !== q.reponse) btn.classList.add('wrong');
+  });
+  if (index === q.reponse) score++;
+  document.getElementById('score-display').textContent = score;
+  document.getElementById('explication-text').textContent = q.explication;
+  document.getElementById('explication-box').classList.add('show');
+  const btnNext = document.getElementById('btn-next');
+  btnNext.style.display = 'inline-flex';
+  btnNext.textContent = qIndex+1 < questions.length ? 'SUIVANT →' : 'VOIR LES RÉSULTATS →';
+}
+
+function nextQuestion() {
+  qIndex++;
+  if (qIndex < questions.length) afficherQuestion();
+  else afficherResultats();
+}
+
+function afficherResultats() {
+  const total = questions.length;
+  const pct = Math.round((score/total)*100);
+  const el = document.getElementById('result-pct');
+  el.textContent = pct+'%';
+  el.className = 'result-score-big' + (pct<40?' fail':pct<70?' moyen':'');
+  const msgs = ['❌ Continue à t\'entraîner, tu peux faire mieux !','⚠️ Pas mal ! Encore un peu d\'efforts.','✅ Très bien ! Tu es sur la bonne voie.','🏆 Excellent ! Tu es prêt pour le concours !'];
+  document.getElementById('result-msg').textContent = pct<40?msgs[0]:pct<70?msgs[1]:pct<90?msgs[2]:msgs[3];
+  document.getElementById('stat-bon').textContent = score;
+  document.getElementById('stat-mauv').textContent = total-score;
+  document.getElementById('stat-tot').textContent = total;
+  goTo('screen-result');
+}
+
+function recommencer() { chargerMatiere(); }
+
+// ========== FICHE ==========
+function chargerFiche() {
+  const matieres = MATIERES[concoursActuel] || [];
+  const grid = document.getElementById('fiche-matiere-grid');
+  grid.innerHTML = '';
+  matieres.forEach(m => {
+    const btn = document.createElement('button');
+    btn.className = 'matiere-btn';
+    btn.textContent = m;
+    btn.onclick = () => genererFiche(btn, m.replace(/\s[\u{1F300}-\u{1FFFF}]/gu,'').trim());
+    grid.appendChild(btn);
+  });
+  document.getElementById('fiche-sub').textContent = concoursActuel + ' — Choisir la matière';
+  document.getElementById('fiche-content').style.display = 'none';
+  document.getElementById('fiche-loading').style.display = 'none';
+  goTo('screen-fiche');
+}
+
+async function genererFiche(btn, matiere) {
+  document.querySelectorAll('#fiche-matiere-grid .matiere-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  document.getElementById('fiche-loading').style.display = 'block';
+  document.getElementById('fiche-content').style.display = 'none';
+
+  const prompt = `Tu es un expert en concours de la fonction publique au Burkina Faso.
+Génère une fiche de révision synthétique pour : concours "${concoursActuel}", matière "${matiere}".
+Structure : notions clés, dates/chiffres importants, pièges à éviter, conseils pratiques.
+Contexte burkinabè obligatoire. Maximum 400 mots. Format texte structuré, titres en MAJUSCULES.`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        messages:[{role:'user', content:prompt}]
+      })
+    });
+    const data = await res.json();
+    const text = data.content.map(i=>i.text||'').join('');
+    document.getElementById('fiche-loading').style.display = 'none';
+    const el = document.getElementById('fiche-content');
+    el.style.display = 'block';
+    el.innerHTML = text.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/^- /gm,'• ').replace(/\n/g,'<br>');
+  } catch(err) {
+    document.getElementById('fiche-loading').style.display = 'none';
+    document.getElementById('fiche-content').style.display = 'block';
+    document.getElementById('fiche-content').textContent = 'Erreur. Réessaie.';
+  }
+}
+
+// ========== CORRECTION LIBRE ==========
+async function corrigerQuestion() {
+  const input = document.getElementById('correction-input').value.trim();
+  if (!input) return;
+  document.getElementById('btn-corriger').disabled = true;
+  document.getElementById('correction-loading').style.display = 'inline';
+  document.getElementById('correction-result').classList.remove('show');
+
+  const prompt = `Tu es un correcteur expert pour les concours de la fonction publique au Burkina Faso.
+L'étudiant te soumet cette question et sa réponse :
+"${input}"
+
+Corrige-le : dis-lui si sa réponse est correcte ou non, donne la bonne réponse, et explique pourquoi en détail.
+Adapte la réponse au contexte burkinabè si applicable.
+Réponds en français, de façon claire et pédagogique.`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        messages:[{role:'user', content:prompt}]
+      })
+    });
+    const data = await res.json();
+    const text = data.content.map(i=>i.text||'').join('');
+    const el = document.getElementById('correction-result');
+    el.innerHTML = text.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>');
+    el.classList.add('show');
+  } catch(err) {
+    document.getElementById('correction-result').innerHTML = 'Erreur. Réessaie.';
+    document.getElementById('correction-result').classList.add('show');
+  }
+
+  document.getElementById('btn-corriger').disabled = false;
+  document.getElementById('correction-loading').style.display = 'none';
+}
+
+// Initialisation
+document.getElementById('services-sub').textContent = 'Concours : ' + concoursActuel;
+</script>
+</body>
+</html>
